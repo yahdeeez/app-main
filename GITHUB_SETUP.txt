@@ -1,0 +1,49 @@
+
+# Run This App From Your GitHub (yahdeeez)
+
+Follow these steps to push this code to your GitHub and enable automatic deploys:
+
+## 1) Create a repo
+- On GitHub, create a new **public** repo under `yahdeeez` (for example: `app-main`).
+- Do **not** initialize with a README (we already have one).
+
+## 2) Push code
+```bash
+cd /path/to/app-main
+git init
+git branch -M main
+git remote add origin https://github.com/yahdeeez/REPO_NAME.git
+git add .
+git commit -m "Initial import"
+git push -u origin main
+```
+
+## 3) Frontend → GitHub Pages (Expo Web)
+- The workflow at `.github/workflows/deploy-frontend-gh-pages.yml` builds the Expo web version and publishes it to the `gh-pages` branch.
+- After the first run, go to **Settings → Pages** and set the source to **Deploy from a branch → gh-pages**.
+- Your site will be available at: `https://yahdeeez.github.io/REPO_NAME/`
+
+> The workflow sets `EXPO_PUBLIC_BASE_PATH` so routes work under `/REPO_NAME` on Pages.
+
+## 4) Backend → Container Image on GHCR
+- The workflow at `.github/workflows/backend-ci.yml` builds and pushes a Docker image to GitHub Container Registry at:
+  `ghcr.io/yahdeeez/REPO_NAME-backend:latest`
+
+You can run it anywhere that supports Docker:
+```bash
+docker run -p 8000:8000 -e MONGO_URL="mongodb+srv://..." -e DB_NAME="your_db" ghcr.io/yahdeeez/REPO_NAME-backend:latest
+```
+
+## 5) Frontend talks to Backend
+- Open `frontend/.env` and set your API base, for example:
+```
+EXPO_PUBLIC_API_BASE=https://your-backend-hostname-or-ip:8000/api
+```
+- Commit and push; the Pages site will use this at build time.
+
+## 6) Secrets to add (if you deploy the backend with Actions later)
+- None required for the above, but if you add a deploy step, create repository **Secrets and variables → Actions** such as `MONGO_URL`, `DB_NAME`, etc.
+
+---
+
+**Tip:** If you prefer a one-remote setup over HTTPS with a token, you can use `gh repo create` and `gh auth login` (GitHub CLI).
